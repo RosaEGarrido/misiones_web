@@ -26,7 +26,8 @@
   --color-night-300: #A3A8B5;
 
   /* Colores de Acento y Estado */
-  --color-terracotta: #C2593F;
+  --color-terracotta: #B24A31;
+  --color-terracotta-deep: #9A3B24;
   --color-terracotta-dark: #D96B4F;
   --color-sage: #2E6F5E;
   --color-sage-light: #4DA38B;
@@ -60,5 +61,14 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-terracotta);
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: var(--color-terracotta-dark);
   }
 }

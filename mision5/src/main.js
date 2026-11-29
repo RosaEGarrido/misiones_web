@@ -44,7 +44,15 @@ const DEFAULT_BOOKS = [
   }
 ];
 
-let books = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_BOOKS;
+function loadBooks() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_BOOKS;
+  } catch {
+    return DEFAULT_BOOKS;
+  }
+}
+
+let books = loadBooks();
 let currentFilter = 'all';
 
 // Referencias al DOM
@@ -57,7 +65,9 @@ const themeToggle = document.getElementById('theme-toggle');
 
 // Guardar en localStorage
 function saveBooks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  } catch {}
 }
 
 // Renderizar estrellas interactivas
@@ -68,10 +78,10 @@ function renderStars(book) {
     starsHtml += `
       <button type="button" data-action="rate" data-id="${book.id}" data-rating="${i}"
         aria-label="Puntuar con ${i} estrellas"
-        class="text-base transition-transform hover:scale-125 cursor-pointer ${
-          active ? 'text-star dark:text-star-light' : 'text-paper-200 dark:text-night-700'
+        class="p-1 text-base transition-transform hover:scale-125 cursor-pointer ${
+          active ? 'text-star dark:text-star-light' : 'text-ink-400 dark:text-night-300'
         }">
-        ★
+        ${active ? '★' : '☆'}
       </button>
     `;
   }
@@ -104,10 +114,10 @@ function renderBooks() {
       const isRead = book.status === 'read';
       const badgeClasses = isRead
         ? 'bg-sage/15 text-sage dark:bg-sage-light/15 dark:text-sage-light'
-        : 'bg-terracotta/15 text-terracotta dark:bg-terracotta-dark/20 dark:text-terracotta-dark';
+        : 'bg-terracotta/10 text-terracotta-deep dark:bg-terracotta-dark/10 dark:text-terracotta-dark';
 
       return `
-        <article class="flex flex-col justify-between p-6 rounded-2xl bg-paper-50 dark:bg-night-900 border border-paper-200 dark:border-night-800 shadow-[var(--shadow-book)] dark:shadow-[var(--shadow-book-dark)] transition-transform hover:-translate-y-0.5">
+        <article class="flex flex-col justify-between p-6 rounded-2xl bg-paper-50 dark:bg-night-900 border border-paper-200 dark:border-night-800 shadow-book dark:shadow-book-dark transition-transform hover:-translate-y-0.5">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <button type="button" data-action="toggle-status" data-id="${book.id}"
@@ -137,7 +147,7 @@ function renderBooks() {
               Editar reseña
             </button>
             <button type="button" data-action="delete" data-id="${book.id}"
-              class="text-ink-400 hover:text-red-600 cursor-pointer">
+              class="text-ink-600 dark:text-night-300 hover:text-red-700 dark:hover:text-red-400 cursor-pointer">
               Eliminar
             </button>
           </div>
@@ -187,9 +197,11 @@ filterButtons.forEach((btn) => {
     filterButtons.forEach((b) => {
       b.classList.remove('bg-ink-900', 'text-paper-50', 'dark:bg-night-100', 'dark:text-night-950');
       b.classList.add('border', 'border-paper-200', 'dark:border-night-700');
+      b.setAttribute('aria-pressed', 'false');
     });
     btn.classList.add('bg-ink-900', 'text-paper-50', 'dark:bg-night-100', 'dark:text-night-950');
     btn.classList.remove('border', 'border-paper-200', 'dark:border-night-700');
+    btn.setAttribute('aria-pressed', 'true');
     renderBooks();
   });
 });
@@ -201,7 +213,7 @@ function openModal(book = null) {
   document.getElementById('book-title').value = book ? book.title : '';
   document.getElementById('book-author').value = book ? book.author : '';
   document.getElementById('book-status').value = book ? book.status : 'read';
-  document.getElementById('book-rating').value = book ? String(book.rating) : '5';
+  document.getElementById('book-rating').value = book ? String(book.rating) : '0';
   document.getElementById('book-notes').value = book ? book.notes : '';
   modal.showModal();
 }
@@ -238,7 +250,9 @@ bookForm.addEventListener('submit', (e) => {
 // Alternar modo claro / oscuro
 themeToggle.addEventListener('click', () => {
   const isDark = document.documentElement.classList.toggle('dark');
-  localStorage.setItem('estante-theme', isDark ? 'dark' : 'light');
+  try {
+    localStorage.setItem('estante-theme', isDark ? 'dark' : 'light');
+  } catch {}
 });
 
 // Inicializar renderizado
