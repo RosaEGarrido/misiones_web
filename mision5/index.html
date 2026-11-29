@@ -1,13 +1,245 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mision5</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estante — Tu biblioteca personal de lecturas, notas y valoraciones</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Enlace al CSS de Tailwind v4 -->
+  <link rel="stylesheet" href="./src/style.css" />
+
+  <!-- Evita parpadeo blanco al cargar en modo oscuro -->
+  <script>
+    if (localStorage.getItem('estante-theme') === 'dark' ||
+        (!('estante-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+</head>
+<body class="bg-paper-50 text-ink-900 dark:bg-night-950 dark:text-night-100 transition-colors duration-300 antialiased selection:bg-terracotta/20">
+
+  <!-- NAVBAR (Flexbox) -->
+  <header class="sticky top-0 z-40 border-b border-paper-200/80 dark:border-night-800 bg-paper-50/90 dark:bg-night-950/90 backdrop-blur-md">
+    <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <span class="w-8 h-8 rounded-lg bg-terracotta dark:bg-terracotta-dark text-white flex items-center justify-center font-serif font-semibold text-lg shadow-sm">
+          E
+        </span>
+        <span class="font-serif text-xl font-semibold tracking-tight">Estante</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-ink-600 dark:text-night-300">
+        <a href="#estanteria" class="hover:text-terracotta dark:hover:text-terracotta-dark transition-colors">Mi Biblioteca</a>
+        <a href="#funciones" class="hover:text-terracotta dark:hover:text-terracotta-dark transition-colors">Funciones</a>
+        <a href="#estadisticas" class="hover:text-terracotta dark:hover:text-terracotta-dark transition-colors">Hábitos</a>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="theme-toggle" type="button" aria-label="Cambiar tema"
+          class="p-2 rounded-lg border border-paper-200 dark:border-night-700 bg-paper-100/70 dark:bg-night-900 text-ink-600 dark:text-night-300 hover:border-terracotta transition-colors cursor-pointer">
+          <span id="theme-icon" class="block text-sm font-mono">☀ / ☾</span>
+        </button>
+
+        <button id="open-modal-btn" type="button"
+          class="px-3.5 py-2 rounded-lg bg-ink-900 dark:bg-terracotta-dark text-paper-50 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
+          + Añadir libro
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO SECTION (Grid 12 columnas en escritorio) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 md:pt-20 md:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Columna Texto -->
+        <div class="lg:col-span-6 space-y-6 animate-shelf-rise">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono font-medium bg-sage/10 text-sage dark:bg-sage-light/15 dark:text-sage-light border border-sage/20">
+            ● Tu archivo literario personal
+          </span>
+
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.08]">
+            Cada libro leído deja una huella. <span class="italic text-terracotta dark:text-terracotta-dark">Guárdala aquí.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink-600 dark:text-night-300 max-w-xl leading-relaxed">
+            Organiza tus lecturas terminadas, mantén viva tu lista de pendientes, puntúa cada obra con criterio y escribe reseñas personales sin ruido social.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#estanteria"
+              class="px-5 py-3 rounded-xl bg-terracotta dark:bg-terracotta-dark text-white font-semibold text-sm hover:opacity-95 transition-opacity">
+              Explorar mi estantería
+            </a>
+            <button id="hero-add-btn" type="button"
+              class="px-5 py-3 rounded-xl border border-paper-200 dark:border-night-700 bg-paper-100/60 dark:bg-night-900 font-semibold text-sm hover:border-ink-400 transition-colors cursor-pointer">
+              Registrar nueva lectura
+            </button>
+          </div>
+        </div>
+
+        <!-- Columna Previsualización de Fichas -->
+        <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <article class="p-5 rounded-2xl bg-paper-100 dark:bg-night-900 border border-paper-200 dark:border-night-800 shadow-[var(--shadow-book)] dark:shadow-[var(--shadow-book-dark)] animate-shelf-rise-delay-1">
+            <div class="flex items-center justify-between text-xs font-mono mb-3">
+              <span class="px-2 py-0.5 rounded bg-sage/15 text-sage dark:text-sage-light">LEÍDO</span>
+              <span class="text-star dark:text-star-light">★★★★★</span>
+            </div>
+            <h2 class="font-serif text-xl font-semibold">Pedro Páramo</h2>
+            <p class="text-xs text-ink-600 dark:text-night-300 mb-3">Juan Rulfo · 1955</p>
+            <p class="text-sm text-ink-600 dark:text-night-300 italic border-l-2 border-terracotta pl-3">
+              “Una atmósfera fantasmal incomparable; cada relectura descubre un eco nuevo en Comala.”
+            </p>
+          </article>
+
+          <article class="p-5 rounded-2xl bg-paper-100 dark:bg-night-900 border border-paper-200 dark:border-night-800 shadow-[var(--shadow-book)] dark:shadow-[var(--shadow-book-dark)] sm:translate-y-6 animate-shelf-rise-delay-2">
+            <div class="flex items-center justify-between text-xs font-mono mb-3">
+              <span class="px-2 py-0.5 rounded bg-terracotta/15 text-terracotta dark:text-terracotta-dark">POR LEER</span>
+              <span class="text-ink-400">Pendiente</span>
+            </div>
+            <h2 class="font-serif text-xl font-semibold">Los detectives salvajes</h2>
+            <p class="text-xs text-ink-600 dark:text-night-300 mb-3">Roberto Bolaño · 1998</p>
+            <p class="text-sm text-ink-600 dark:text-night-300">
+              Recomendado para leer en verano. Edición de Anagrama guardada en lista prioritaria.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESTANTERÍA INTERACTIVA (Grid Responsive 1 -> 2 -> 3 cols) -->
+    <section id="estanteria" class="py-16 md:py-24 border-t border-paper-200 dark:border-night-800 bg-paper-100/50 dark:bg-night-900/40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Barra de filtros y contadores (Flexbox) -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Tu Estantería Activa</h2>
+            <p id="shelf-stats" class="text-sm text-ink-600 dark:text-night-300 mt-1 font-mono">
+              Cargando biblioteca...
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filtrar libros">
+            <button data-filter="all" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-ink-900 text-paper-50 dark:bg-night-100 dark:text-night-950 cursor-pointer">
+              Todos
+            </button>
+            <button data-filter="read" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-paper-200 dark:border-night-700 hover:border-sage cursor-pointer">
+              Leídos
+            </button>
+            <button data-filter="wishlist" class="filter-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-paper-200 dark:border-night-700 hover:border-terracotta cursor-pointer">
+              Por leer
+            </button>
+          </div>
+        </div>
+
+        <!-- Contenedor Grid de Libros -->
+        <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Renderizado dinámicamente desde src/main.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- BENTO GRID DE CARACTERÍSTICAS -->
+    <section id="funciones" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+      <div class="max-w-2xl mb-12">
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold">Diseñado para lectores constantes</h2>
+        <p class="text-ink-600 dark:text-night-300 mt-2">Sin algoritmos ni distracciones: solo tus libros, tus estrellas y tus notas.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-2 p-6 sm:p-8 rounded-2xl bg-paper-100 dark:bg-night-900 border border-paper-200 dark:border-night-800">
+          <span class="font-mono text-xs text-terracotta dark:text-terracotta-dark uppercase tracking-wider">01 · Dos estados claros</span>
+          <h3 class="font-serif text-2xl font-semibold mt-2">De pendientes a leídos en un clic</h3>
+          <p class="text-sm sm:text-base text-ink-600 dark:text-night-300 mt-2 max-w-xl">
+            Separa fácilmente las recomendaciones que quieres leer pronto de los libros que ya has terminado y evaluado.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 rounded-2xl bg-paper-100 dark:bg-night-900 border border-paper-200 dark:border-night-800">
+          <span class="font-mono text-xs text-sage dark:text-sage-light uppercase tracking-wider">02 · Puntuación</span>
+          <h3 class="font-serif text-2xl font-semibold mt-2">Valoración de 1 a 5 estrellas</h3>
+          <p class="text-sm text-ink-600 dark:text-night-300 mt-2">
+            Puntúa al instante desde la propia tarjeta cuando termines el último capítulo.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PARA AÑADIR / EDITAR LIBRO -->
+  <dialog id="book-modal" class="m-auto rounded-2xl p-0 w-[92%] max-w-lg bg-paper-50 dark:bg-night-900 text-ink-900 dark:text-night-100 border border-paper-200 dark:border-night-700 shadow-2xl backdrop:bg-black/60">
+    <form id="book-form" class="p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-paper-200 dark:border-night-800 pb-3">
+        <h3 id="modal-title" class="font-serif text-2xl font-semibold">Añadir libro</h3>
+        <button type="button" id="close-modal-btn" class="text-ink-400 hover:text-ink-900 dark:hover:text-white text-xl cursor-pointer">&times;</button>
+      </div>
+
+      <input type="hidden" id="book-id" />
+
+      <div>
+        <label for="book-title" class="block text-xs font-mono uppercase mb-1">Título del libro *</label>
+        <input id="book-title" type="text" required placeholder="Ej. Cien años de soledad"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 dark:bg-night-800 border border-paper-200 dark:border-night-700 text-sm focus:outline-none focus:border-terracotta" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="book-author" class="block text-xs font-mono uppercase mb-1">Autor/a *</label>
+          <input id="book-author" type="text" required placeholder="Ej. Gabriel García Márquez"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 dark:bg-night-800 border border-paper-200 dark:border-night-700 text-sm focus:outline-none focus:border-terracotta" />
+        </div>
+
+        <div>
+          <label for="book-status" class="block text-xs font-mono uppercase mb-1">Estado</label>
+          <select id="book-status"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 dark:bg-night-800 border border-paper-200 dark:border-night-700 text-sm focus:outline-none focus:border-terracotta">
+            <option value="read">Ya leído</option>
+            <option value="wishlist">Quiero leerlo</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="book-rating" class="block text-xs font-mono uppercase mb-1">Puntuación (0 a 5 estrellas)</label>
+        <select id="book-rating"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 dark:bg-night-800 border border-paper-200 dark:border-night-700 text-sm focus:outline-none focus:border-terracotta">
+          <option value="5">★★★★★ (5/5 — Obra maestra)</option>
+          <option value="4">★★★★☆ (4/5 — Muy recomendable)</option>
+          <option value="3">★★★☆☆ (3/5 — Entretenido)</option>
+          <option value="2">★★☆☆☆ (2/5 — Regular)</option>
+          <option value="1">★☆☆☆☆ (1/5 — No me convenció)</option>
+          <option value="0">Sin puntuar aún</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="book-notes" class="block text-xs font-mono uppercase mb-1">Comentario o reseña personal</label>
+        <textarea id="book-notes" rows="3" placeholder="¿Qué te pareció? ¿Quién te lo recomendó?"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 dark:bg-night-800 border border-paper-200 dark:border-night-700 text-sm focus:outline-none focus:border-terracotta"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" id="cancel-modal-btn"
+          class="px-4 py-2 rounded-xl border border-paper-200 dark:border-night-700 text-sm font-medium cursor-pointer">
+          Cancelar
+        </button>
+        <button type="submit"
+          class="px-5 py-2 rounded-xl bg-terracotta dark:bg-terracotta-dark text-white text-sm font-semibold hover:opacity-95 cursor-pointer">
+          Guardar en estante
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="border-t border-paper-200 dark:border-night-800 py-10 text-center text-xs font-mono text-ink-600 dark:text-night-300">
+    Estante · Maquetado con Tailwind CSS v4 (@theme, dark: & @keyframes)
+  </footer>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
 </html>
