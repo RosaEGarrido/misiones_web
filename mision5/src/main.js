@@ -62,6 +62,8 @@ const filterButtons = document.querySelectorAll('.filter-btn');
 const modal = document.getElementById('book-modal');
 const bookForm = document.getElementById('book-form');
 const themeToggle = document.getElementById('theme-toggle');
+const menuToggle = document.getElementById('menu-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
 
 // Guardar en localStorage
 function saveBooks() {
@@ -79,7 +81,7 @@ function renderStars(book) {
       <button type="button" data-action="rate" data-id="${book.id}" data-rating="${i}"
         aria-label="Puntuar con ${i} estrellas"
         class="p-1 text-base transition-transform hover:scale-125 cursor-pointer ${
-          active ? 'text-star dark:text-star-light' : 'text-ink-400 dark:text-night-300'
+          active ? 'text-star' : 'text-muted'
         }">
         ${active ? '★' : '☆'}
       </button>
@@ -101,9 +103,9 @@ function renderBooks() {
 
   if (filtered.length === 0) {
     booksGrid.innerHTML = `
-      <div class="col-span-full p-10 text-center rounded-2xl border border-dashed border-paper-200 dark:border-night-700">
+      <div class="col-span-full p-10 text-center rounded-2xl border border-dashed border-line-strong">
         <p class="font-serif text-xl">No hay libros en esta categoría todavía.</p>
-        <p class="text-sm text-ink-600 dark:text-night-300 mt-1">Pulsa «+ Añadir libro» para registrar uno nuevo.</p>
+        <p class="text-sm text-muted mt-1">Pulsa «+ Añadir libro» para registrar uno nuevo.</p>
       </div>
     `;
     return;
@@ -113,11 +115,11 @@ function renderBooks() {
     .map((book) => {
       const isRead = book.status === 'read';
       const badgeClasses = isRead
-        ? 'bg-sage/15 text-sage dark:bg-sage-light/15 dark:text-sage-light'
-        : 'bg-terracotta/10 text-terracotta-deep dark:bg-terracotta-dark/10 dark:text-terracotta-dark';
+        ? 'bg-positive/15 text-positive'
+        : 'bg-accent/10 text-accent-text';
 
       return `
-        <article class="flex flex-col justify-between p-6 rounded-2xl bg-paper-50 dark:bg-night-900 border border-paper-200 dark:border-night-800 shadow-book dark:shadow-book-dark transition-transform hover:-translate-y-0.5">
+        <article class="flex flex-col justify-between p-6 rounded-2xl bg-surface-card border border-line shadow-book dark:shadow-book-dark transition-transform hover:-translate-y-0.5">
           <div>
             <div class="flex items-center justify-between gap-2 mb-4">
               <button type="button" data-action="toggle-status" data-id="${book.id}"
@@ -132,22 +134,22 @@ function renderBooks() {
             </div>
 
             <h3 class="font-serif text-2xl font-semibold leading-snug">${escapeHtml(book.title)}</h3>
-            <p class="text-xs font-mono text-ink-600 dark:text-night-300 mt-1 mb-4">${escapeHtml(book.author)}</p>
+            <p class="text-xs font-mono text-muted mt-1 mb-4">${escapeHtml(book.author)}</p>
 
-            <p class="text-sm text-ink-600 dark:text-night-300 leading-relaxed ${
-              book.notes ? 'italic border-l-2 border-paper-200 dark:border-night-700 pl-3' : 'opacity-60'
+            <p class="text-sm text-muted leading-relaxed ${
+              book.notes ? 'italic border-l-2 border-line-strong pl-3' : 'opacity-60'
             }">
               ${book.notes ? `“${escapeHtml(book.notes)}”` : 'Sin comentario personal aún.'}
             </p>
           </div>
 
-          <div class="flex items-center justify-between pt-5 mt-5 border-t border-paper-200/70 dark:border-night-800 text-xs font-mono">
+          <div class="flex items-center justify-between pt-5 mt-5 border-t border-line/70 text-xs font-mono">
             <button type="button" data-action="edit" data-id="${book.id}"
-              class="text-ink-600 dark:text-night-300 hover:text-terracotta dark:hover:text-terracotta-dark cursor-pointer">
+              class="text-muted hover:text-accent-text cursor-pointer">
               Editar reseña
             </button>
             <button type="button" data-action="delete" data-id="${book.id}"
-              class="text-ink-600 dark:text-night-300 hover:text-red-700 dark:hover:text-red-400 cursor-pointer">
+              class="text-muted hover:text-danger cursor-pointer">
               Eliminar
             </button>
           </div>
@@ -195,12 +197,12 @@ filterButtons.forEach((btn) => {
   btn.addEventListener('click', () => {
     currentFilter = btn.dataset.filter;
     filterButtons.forEach((b) => {
-      b.classList.remove('bg-ink-900', 'text-paper-50', 'dark:bg-night-100', 'dark:text-night-950');
-      b.classList.add('border', 'border-paper-200', 'dark:border-night-700');
+      b.classList.remove('bg-ink', 'text-surface');
+      b.classList.add('border', 'border-line-strong');
       b.setAttribute('aria-pressed', 'false');
     });
-    btn.classList.add('bg-ink-900', 'text-paper-50', 'dark:bg-night-100', 'dark:text-night-950');
-    btn.classList.remove('border', 'border-paper-200', 'dark:border-night-700');
+    btn.classList.add('bg-ink', 'text-surface');
+    btn.classList.remove('border', 'border-line-strong');
     btn.setAttribute('aria-pressed', 'true');
     renderBooks();
   });
@@ -248,11 +250,30 @@ bookForm.addEventListener('submit', (e) => {
 });
 
 // Alternar modo claro / oscuro
+themeToggle.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+
 themeToggle.addEventListener('click', () => {
   const isDark = document.documentElement.classList.toggle('dark');
+  themeToggle.setAttribute('aria-pressed', String(isDark));
   try {
     localStorage.setItem('estante-theme', isDark ? 'dark' : 'light');
   } catch {}
+});
+
+// Menú móvil
+function setMenu(open) {
+  mobileMenu.classList.toggle('hidden', !open);
+  menuToggle.setAttribute('aria-expanded', String(open));
+  menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  menuToggle.textContent = open ? '✕' : '☰';
+}
+
+menuToggle.addEventListener('click', () => {
+  setMenu(mobileMenu.classList.contains('hidden'));
+});
+
+mobileMenu.querySelectorAll('a').forEach((link) => {
+  link.addEventListener('click', () => setMenu(false));
 });
 
 // Inicializar renderizado
