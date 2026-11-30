@@ -56,5 +56,18 @@ src/main.js       Estantería, modal, filtros, tema y menú móvil
 ![Modo oscuro](capturas/oscuro.png)
 ![Móvil (360 px)](capturas/movil.png)
 
-## Uso de IA
+## Declaración de uso de IA
 
+- Herramienta: Claude (Anthropic).
+- Para qué la usé: me explicó cómo empezar el proyecto según el enunciado, revisó mi
+  código contra la rúbrica (contraste, accesibilidad, tokens, menú móvil), generó las
+  versiones corregidas de index.html, style.css y main.js, y redactó un borrador de
+  este README.
+- Prompts clave: (1) le pasé el enunciado de la misión y le pregunté cómo empezarlo y
+  qué tenía que hacer; (2) le pasé mis archivos y el informe de corrección automática
+  y le pedí qué mejorar y cómo quedaría corregido.
+- Lo que hice yo: elegí la idea del producto (biblioteca para guardar leídos y por
+  leer, con puntuaciones y comentarios), creé el proyecto con Vite, instalé Tailwind v4
+  y fui integrando y aplicando los cambios en mi repositorio.
+- Cómo lo verifiqué: comprobé la instalación con npm ls y pasé la corrección
+  automática para ver qué fallaba y qué mejoraba.
