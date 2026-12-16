@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CineApp
 
-## Getting Started
+Minicatálogo de películas hecho con Next.js 16 (App Router) para el Boss Final (M6) de Web Development I.
 
-First, run the development server:
+## Tecnologías
 
-```bash
+- Next.js 16 con App Router
+- React 19
+- TypeScript
+- Tailwind CSS v4
+
+## Cómo arrancarlo
+
+```
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estructura
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/app/`: rutas. Layout raíz, layout anidado en `peliculas/`, ruta dinámica `peliculas/[id]`, `not-found.tsx` y `peliculas/error.tsx`.
+- `src/app/api/peliculas/`: Route Handlers (la API propia).
+- `src/components/Buscador.tsx`: único Client Component de la app (estado, `useEffect` e input). Consume `/api/peliculas`.
+- `src/data/peliculas.ts`: datos en memoria (guardados en `globalThis`, como indica el temario).
 
-## Learn More
+## API
 
-To learn more about Next.js, take a look at the following resources:
+| Método | Ruta | Respuesta |
+| --- | --- | --- |
+| GET | `/api/peliculas` | 200, lista de películas |
+| POST | `/api/peliculas` | 201 con la película creada, 400 si falta `titulo` |
+| GET | `/api/peliculas/[id]` | 200 con la película, 404 si no existe |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Server y Client Components
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Todo es Server Component salvo `Buscador.tsx` y `error.tsx`. `Buscador` necesita `useState`, `useEffect` y un input; `error.tsx` debe ser siempre Client Component.
 
-## Deploy on Vercel
+## Uso de IA
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+He hecho la práctica a mano, usando un asistente de chat (Claude) como consultor. No he usado un agente de código: el asistente no ha tocado mis ficheros, y el código lo he escrito, probado y subido yo.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Qué le pedí:** un plan de carpetas y pasos, la diferencia entre `id` y `slug`, esquemas de cada paso y la explicación de por qué el array de datos va en `globalThis`.
+
+**Dónde hubo que corregir y cómo lo detecté:**
+- Dejé `lang="en"` en el layout raíz; lo vi al revisar el código.
+- Creé las carpetas dinámicas como `id` en vez de `[id]`; lo detecté al comparar con la sección 4 del temario.
+- Dejé en `peliculas/page.tsx` el listado antiguo en vez de `<Buscador />`.
+- (Añade aquí cualquier otro fallo real que hayas encontrado.)
+
+**Decisiones propias:** tema del catálogo, uso de `id` en lugar de `slug`, y qué datos llevan las películas.
