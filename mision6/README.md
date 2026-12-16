@@ -47,6 +47,11 @@ He hecho la práctica a mano, usando un asistente de chat (Claude) como consulto
 - Dejé `lang="en"` en el layout raíz; lo vi al revisar el código.
 - Creé las carpetas dinámicas como `id` en vez de `[id]`; lo detecté al comparar con la sección 4 del temario.
 - Dejé en `peliculas/page.tsx` el listado antiguo en vez de `<Buscador />`.
-- 
 
-**Decisiones propias:** 
+**Decisiones propias:**
+- Tema: un catálogo de películas llamado CineApp, con los datos que elegí yo.
+- Ruta dinámica con `[id]` en lugar de `[slug]`, con el `id` guardado como string para compararlo directamente con `params`.
+- Datos en un array local en vez de una API externa o una base de datos, porque la rúbrica pide un Route Handler propio, no una fuente externa.
+- Un único Client Component (`Buscador`) para que la frontera servidor/cliente sea clara, y que sea el que consume mi API.
+- `POST` con `titulo` obligatorio (400 si falta) y `anio` y `director` opcionales.
+- Estilo sencillo solo con clases de Tailwind, sin tocar `globals.css`.
