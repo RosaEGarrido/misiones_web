@@ -47,6 +47,6 @@ He hecho la práctica a mano, usando un asistente de chat (Claude) como consulto
 - Dejé `lang="en"` en el layout raíz; lo vi al revisar el código.
 - Creé las carpetas dinámicas como `id` en vez de `[id]`; lo detecté al comparar con la sección 4 del temario.
 - Dejé en `peliculas/page.tsx` el listado antiguo en vez de `<Buscador />`.
-- (Añade aquí cualquier otro fallo real que hayas encontrado.)
+- 
 
-**Decisiones propias:** tema del catálogo, uso de `id` en lugar de `slug`, y qué datos llevan las películas.
+**Decisiones propias:** 
